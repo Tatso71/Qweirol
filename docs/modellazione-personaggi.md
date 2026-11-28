@@ -21,6 +21,10 @@ Sono funzionalità documentate dai produttori. Tempi, qualità e costi sul perso
 
 ## Tecnica proposta · dalle primitive alla scultura
 
+**Prima il personaggio intero, poi le singole aree.** Il primo risultato 3D è sempre una bozza completa e ruotabile. Ogni massa che definisce la silhouette del concept compare già come forma semplice, compresi appendici ed elementi asimmetrici. L’utente valuta l’ingombro complessivo, le proporzioni e gli spazi tra le parti da più angolazioni. Può chiedere correzioni a questa bozza prima di approvarla.
+
+Dalla bozza approvata, l’utente indica quale area approfondire. Il modeler la rifinisce nel contesto del personaggio intero. A ogni revisione l’utente può passare dal dettaglio alla figura completa e verificare se la modifica si raccorda ai volumi vicini e conserva la silhouette desiderata. L’ordine delle aree dipende dal concept e dalle indicazioni dell’utente.
+
 1. **Leggere le viste generate.** Allineare le immagini alla stessa scala e individuare punti riconoscibili in più viste, per esempio estremità, attacchi e cambi di sezione. Stabilire la simmetria solo dove il concept la mostra. Se due viste si contraddicono, correggere la reference prima di scolpire.
 2. **Comporre le masse primarie.** Scomporre la silhouette in volumi e stimarne la profondità dal profilo. Usare ellissoidi per masse arrotondate, capsule rastremate per segmenti allungati e blocchi per elementi rigidi. Numero, disposizione e connessioni dipendono dalle immagini. Conservare le trasformazioni di ogni parte perché un prompt successivo possa modificare un volume specifico. Controllare la forma anche di tre quarti.
 3. **Fondere una copia delle masse organiche.** Campionare l’unione dei volumi su una griglia voxel e ricostruire una superficie continua. Scegliere la risoluzione in base al minimo spazio da mantenere aperto, per esempio l’incavo dell’ascella. Tenere accessori rigidi, abiti a strati e dita ravvicinate in gruppi separati quando la fusione li salderebbe. Conservare una versione delle forme sorgente. [Blender, voxel remeshing](https://docs.blender.org/manual/en/5.3/modeling/meshes/retopology.html)
