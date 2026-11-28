@@ -115,7 +115,9 @@ Una correzione guida subito il personaggio corrente. Se correzioni simili ricorr
 
 ## Collegamento previsto con GPT Image
 
-**Uso nella GUI locale.** Nella fase Concept, collegare la chiave API OpenAI alla sessione oppure avviare il server con `OPENAI_API_KEY` già configurata. La chiave inserita dalla GUI rimane nella memoria del processo. Il pulsante «Genera 3 proposte» invia prompt, casi d’uso e profilo visivo all’API immagini. Selezionando una proposta è possibile descrivere una modifica e generare due varianti dall’immagine selezionata. Tutte le proposte rimangono nella galleria. Il modello predefinito è `gpt-image-2`; il server consente di impostarlo con `QWEIROL_IMAGE_MODEL`.
+**Uso nella GUI locale.** Il generatore predefinito è **Codex ImageGen · accesso ChatGPT**. «Genera» avvia dal server una sessione non interattiva della CLI Codex per immagine, usa il login ChatGPT dell’utente Windows e importa il PNG della sessione nella galleria SQLite. La CLI deve avere la funzione image_generation e risultare collegata con `codex login status`. Ogni richiesta usa una cartella temporanea, sandbox in sola lettura e il brief passato su stdin. Per le varianti e le viste si allega alla CLI il file dell’immagine scelta. I limiti di utilizzo sono quelli dell’account Codex.
+
+Il percorso **OpenAI API · chiave personale** è disponibile nel selettore del generatore. In questa modalità la chiave può provenire da `OPENAI_API_KEY` oppure dalla GUI, in cui rimane nella memoria del processo. Il modello API predefinito è `gpt-image-2`, configurabile con `QWEIROL_IMAGE_MODEL`. Un errore del percorso Codex viene mostrato senza avviare richieste API a pagamento.
 
 «Scegli come vincitore» registra la scelta e apre la fase Reference. Qui si possono generare fronte, profilo sinistro e retro, insieme o una vista alla volta. Ogni vista usa come input il file del vincitore. Cambiare vincitore richiede un nuovo set di viste. Dopo l’approvazione le tre immagini sono consultabili nella vista di modellazione. Il database locale conserva i file e la provenienza delle immagini generate.
 

@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
+import {codexImages} from './codex-images.mjs';
 
 const angles={front:'frontale',side:'profilo sinistro',back:'posteriore'};
 const model=process.env.QWEIROL_IMAGE_MODEL||'gpt-image-2';
@@ -42,7 +43,7 @@ export async function openaiImages({key,prompt,source,count},send=fetch){
   return result.data.map(d=>({bytes:Buffer.from(d.b64_json,'base64'),mime:'image/png'}));
 }
 
-export function imageService(directory,generate=openaiImages){
+export function imageService(directory,generate=openaiImages,generateWithCodex=codexImages){
   const db=new DatabaseSync(path.join(directory,'qweirol.sqlite3'));
   db.exec(`CREATE TABLE IF NOT EXISTS studio_images(id TEXT PRIMARY KEY,project TEXT NOT NULL,
     role TEXT NOT NULL,parent TEXT,angle TEXT,prompt TEXT,model TEXT,mime TEXT NOT NULL,bytes BLOB NOT NULL);
@@ -110,7 +111,9 @@ export function imageService(directory,generate=openaiImages){
       if(!['generate','variants','view'].includes(op))throw fail(400,'Operazione non valida.');
       const winner=getImage(p.winnerId);
       if(op==='view'&&(!winner||!Object.hasOwn(angles,data.angle)||data.source!==winner.id))throw fail(409,'Scegli il vincitore prima delle viste tecniche.');
-      if(!key)throw fail(503,'Collega una chiave API OpenAI per generare le immagini.');
+      const provider=data.provider??'codex';
+      if(!['codex','api'].includes(provider))throw fail(400,'Generatore non riconosciuto.');
+      if(provider==='api'&&!key)throw fail(503,'Collega una chiave API oppure scegli Codex ImageGen.');
       const instructions=String(data.instructions||'').trim().slice(0,4000);
       const brief=[p.prompt,p.usage,'Profilo visivo '+p.profile].filter(Boolean).join('\n');
       if(!p.prompt?.trim())throw fail(400,'Completa il prompt nel brief.');
@@ -119,11 +122,12 @@ export function imageService(directory,generate=openaiImages){
           'Un solo personaggio a figura intera per immagine, silhouette leggibile, presentazione artistica. Nessuna tavola tecnica, nessun testo.',brief,instructions].join('\n');
       busy.add(id);
       try{
-        const results=await generate({key,prompt,count:op==='view'?1:op==='variants'?2:data.count===1?1:3,source:op==='view'?winner:op==='variants'?source:null});
+        const input={prompt,count:op==='view'?1:op==='variants'?2:data.count===1?1:3,source:op==='view'?winner:op==='variants'?source:null};
+        const results=provider==='codex'?await generateWithCodex(input):await generate({...input,key});
         db.exec('BEGIN IMMEDIATE');
         try{
           const latest=getProject(id);
-          const ids=results.map(img=>addImage(id,op==='view'?'view':'concept',op==='view'?winner.id:source?.id,data.angle,prompt,img,model));
+          const ids=results.map(img=>addImage(id,op==='view'?'view':'concept',op==='view'?winner.id:source?.id,data.angle,prompt,img,provider==='codex'?'codex-imagegen':model));
           if(op==='view'&&latest.winnerId===winner.id){(latest.technicalViews??={})[data.angle]=media(ids[0]);updateProject(latest);}
           db.exec('COMMIT');return reply(200,{ids});
         }catch(e){db.exec('ROLLBACK');throw e;}
