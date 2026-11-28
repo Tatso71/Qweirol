@@ -44,6 +44,18 @@ Prima di costruire la bozza, il tool mostra per ogni pezzo interessato il caso d
 
 Se dal concept si vede un oggetto alla cintura ma manca un’informazione decisiva, chiedere, per esempio, «si può prendere in mano?». L’utente può lasciare la scelta aperta. Se in seguito modifica un caso d’uso, riproporre le decisioni interessate alla revisione e conservare la bozza precedente.
 
+## Input di progetto · Livello di dettaglio
+
+Accanto al prompt e ai casi d’uso, l’utente sceglie **PS1**, **PS2** o **PS3** come riferimento alla resa visiva desiderata. Sono tre profili artistici di Qweirol, ispirati alle generazioni PlayStation. Si applicano allo stesso personaggio e conservano le caratteristiche distintive del concept.
+
+| Profilo | Indicazione per il modeler | Esempio sullo stesso giaccone |
+| --- | --- | --- |
+| PS1 | Costruire il contorno con pochi piani evidenti. Usare texture a bassa risoluzione per descrivere i dettagli interni. | Sagomare il volume delle spalle e l’orlo. Dipingere tasche e pieghe nella texture. |
+| PS2 | Addolcire i contorni e concentrare la geometria sui volumi riconoscibili dalla camera di gioco. | Dare spessore al collo e forma alle tasche sporgenti. Lasciare nella texture cuciture e pieghe minute. |
+| PS3 | Rifinire i profili curvi e le zone che si deformano. Trasferire dalla scultura alla normal map il rilievo fine leggibile da vicino. | Modellare risvolti, apertura e pieghe principali. Usare le mappe per grinze e finitura del tessuto. |
+
+Il profilo orienta già gli screenshot della galleria e la prima bozza 3D. Nella revisione della mesh da gioco mostrare il risultato dalla distanza prevista, con il conteggio effettivo dei triangoli e le dimensioni delle texture. I budget numerici si definiscono per progetto considerando camera, piattaforma e numero di personaggi in scena. Il comportamento richiesto dai casi d’uso vale a ogni livello: una tasca decorativa può essere dipinta, mentre un oggetto che il giocatore estrae deve poter essere separato anche nel profilo PS1.
+
 ## Vestiti e accessori
 
 Nella prima bozza il personaggio appare già vestito come nel concept. Per ogni capo il modeler propone **integrato nel corpo** oppure **mesh separata**, con una breve motivazione. Valuta quanto il capo si stacca dal corpo, come deve deformarsi e se il gioco permette di toglierlo o sostituirlo. Quest’ultima informazione viene dal prompt o dall’utente. Durante la revisione della figura intera l’utente può selezionare un capo, correggere la proposta e salvare la scelta in quella revisione.
