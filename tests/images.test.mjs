@@ -45,5 +45,11 @@ test('Galleria persistente, varianti con genitore e viste riservate al vincitore
   assert.equal(calls.at(-1).source.id,variants[0]);assert.equal(Object.keys((await item()).technicalViews).length,3);
   const gallery=await(await fetch(origin+project)).json();assert.equal(gallery.images.length,5);
   await send(project,{op:'winner',source:proposals[2]});assert.deepEqual((await item()).technicalViews,{});
+  const image='data:image/png;base64,YQ==';
+  assert.equal((await send(project,{op:'import-view',source:variants[0],angle:'side',image})).status,409);
+  assert.equal((await send(project,{op:'import-view',source:proposals[2],angle:'front',image})).status,200);
+  assert.ok((await item()).technicalViews.front);
+  const variant=await(await send(project,{op:'import',source:proposals[2],image})).json();
+  assert.equal((await(await fetch(origin+project)).json()).images.find(i=>i.id===variant.id).parent,proposals[2]);
   assert.equal(await(await fetch(origin+'/api/images/media/'+proposals[0])).text(),'image 0');
 });

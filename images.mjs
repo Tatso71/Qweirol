@@ -94,11 +94,18 @@ export function imageService(directory,generate=openaiImages){
         if(p.winnerId!==source.id){p.technicalViews={};p.winnerId=source.id;p.conceptImage=media(source.id);p.stage=2;}
         p.stage=Math.max(2,p.stage);updateProject(p);return reply(200,{});
       }
-      if(op==='import'){
+      if(op==='import'||op==='import-view'){
         const match=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(data.image||'');
         if(!match)throw fail(400,'Scegli un file PNG, JPEG o WebP.');
-        const imported=addImage(id,'concept',null,null,'Importazione',{bytes:Buffer.from(match[2],'base64'),mime:'image/'+match[1]},'local');
-        return reply(200,{id:imported});
+        const isView=op==='import-view';
+        if(isView&&(!p.winnerId||data.source!==p.winnerId||!Object.hasOwn(angles,data.angle)))throw fail(409,'Scegli il vincitore prima delle viste tecniche.');
+        if(!isView&&data.source&&(!source||source.project!==id||source.role!=='concept'))throw fail(400,'Proposta di partenza non valida.');
+        db.exec('BEGIN IMMEDIATE');
+        try{
+          const imported=addImage(id,isView?'view':'concept',data.source,isView?data.angle:null,'Importazione',{bytes:Buffer.from(match[2],'base64'),mime:'image/'+match[1]},'local');
+          if(isView){(p.technicalViews??={})[data.angle]=media(imported);updateProject(p);}
+          db.exec('COMMIT');return reply(200,{id:imported});
+        }catch(e){db.exec('ROLLBACK');throw e;}
       }
       if(!['generate','variants','view'].includes(op))throw fail(400,'Operazione non valida.');
       const winner=getImage(p.winnerId);
