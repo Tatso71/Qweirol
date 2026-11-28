@@ -145,4 +145,10 @@ Un servizio Node.js in ascolto sull’indirizzo di loopback gestisce SQLite, i f
 
 Nel browser l’utente ruota il GLB e indica un punto o un’area della superficie. Qweirol registra l’identificativo della revisione e della parte e la posizione locale del segno per riportare la richiesta nella scena sorgente. La nuova anteprima si confronta dalla stessa camera. Scene, immagini e memoria restano sul disco locale. [Three.js Raycaster](https://threejs.org/docs/#api/en/core/Raycaster)
 
-Verifica preliminare sul PC di sviluppo: Blender 5.2.0 LTS si avvia in background, esegue Python ed esporta una scena di prova in GLB. Il prototipo dovrà ancora verificare il ciclo completo dalle reference alla bozza intera, alla selezione nel browser e al ritocco locale.
+### Prima bozza Blender dalle viste approvate
+
+In **Reference**, «Approva le viste e genera la bozza 3D» diventa disponibile quando il vincitore ha fronte, profilo sinistro e retro. Si possono usare anche immagini importate. La conferma invia il brief e le quattro immagini a Codex tramite il login ChatGPT della CLI locale. Occorre una connessione per questa lettura. Codex stima posizione, orientamento e dimensioni delle masse visibili. Profondità e parti nascoste sono interpretazioni da controllare nella revisione.
+
+Blender lavora in background e costruisce tutto il personaggio con volumi nominati e separati. Il profilo PS1, PS2 o PS3 regola la suddivisione delle forme arrotondate. Il servizio cerca Blender 5.2 nella posizione standard di Windows oppure il comando `blender` nel PATH. Per scegliere un altro eseguibile, impostare `QWEIROL_BLENDER` prima di avviare il server.
+
+La cartella `blockouts/<id>/` nell’archivio locale conserva le immagini utilizzate, la descrizione dei volumi in `plan.json`, la scena modificabile `blockout.blend` e l’anteprima `blockout.glb`. Il progetto si apre in **Modellazione**, sulla figura intera in grigio. Qui si possono confrontare le viste, ruotare la bozza, annotare una superficie e applicare ritocchi. Il passaggio alla mappatura richiede «Approva modello e passa alle UV». I ritocchi del browser sono registrati nel progetto e riapplicati sul GLB quando lo si riapre.

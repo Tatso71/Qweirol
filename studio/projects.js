@@ -50,11 +50,23 @@ function workflow(step){
     const handoff=element('section');handoff.hidden=true;
     void imagePanel(panel,2,ready=>{handoff.hidden=!ready;});
     panel.append(handoff);
-    const first=state.sourceRef?'Personaggio dalla libreria':state.base==='demo'?'Cartografo dimostrativo':'Manichino a primitive';
-    handoff.append(action('Approva le viste e apri il modello · '+first,async()=>{state.stage=Math.max(3,state.stage);await save();go(link(state.id,3));},'accent'));
+    const status=element('p',null,'imageStatus');status.setAttribute('role','status');
+    handoff.append(action('Approva le viste e genera la bozza 3D',async()=>{
+      const controls=panel.querySelector('.imageControls');
+      if(controls.disabled)return;
+      controls.disabled=true;
+      status.textContent='Codex interpreta le viste. Blender costruisce la figura intera per la tua revisione…';
+      try{
+        const response=await fetch('/api/blockouts/'+encodeURIComponent(state.id),{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({winner:state.winnerId,views:state.technicalViews})});
+        const result=await response.json();
+        if(!response.ok)throw Error(result.error||'Generazione della bozza non riuscita.');
+        go(link(state.id,3));
+      }catch(e){status.textContent=e.message;}finally{controls.disabled=false;}
+    },'accent'),status);
     for(const ref of availableRefs)row(handoff,ref.name,'Personaggio di riferimento','Usa questa base',async()=>{
       if((state.notes.length || state.strokes.length || Object.keys(state.edits).length) && !confirm('Sostituire il modello e i suoi ritocchi in questo progetto?'))return;
-      const source=await read(ref.id);Object.assign(state,{base:source.base,variant:source.variant,edits:structuredClone(source.edits),strokes:structuredClone(source.strokes??[]),uvScale:source.uvScale,finish:structuredClone(source.finish??{}),sourceRef:ref.id,previous:null,notes:[],revision:1,stage:3});await save();go(link(state.id,3));
+      const source=await read(ref.id);Object.assign(state,{base:source.base,blockoutId:source.blockoutId,variant:source.variant,edits:structuredClone(source.edits),strokes:structuredClone(source.strokes??[]),uvScale:source.uvScale,finish:structuredClone(source.finish??{}),sourceRef:ref.id,previous:null,notes:[],revision:1,stage:3});await save();go(link(state.id,3));
     });
   }
 }

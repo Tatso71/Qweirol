@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const run=promisify(execFile);
 const error=message=>Object.assign(new Error(message),{status:503});
-async function executable(){
+export async function codexExecutable(){
   const exe=process.platform==='win32'?'codex.exe':'codex';
   const candidates=(process.env.PATH||'').split(path.delimiter).filter(Boolean).map(dir=>path.join(dir,exe));
   if(process.env.LOCALAPPDATA){
@@ -52,7 +52,7 @@ async function single(exe,env,dir,prompt,reference){
 }
 
 export async function codexImages({prompt,source,count}){
-  const exe=await executable(),env={...process.env};
+  const exe=await codexExecutable(),env={...process.env};
   for(const k of ['OPENAI_API_KEY','CODEX_API_KEY','CODEX_ACCESS_TOKEN'])delete env[k];
   const status=await run(exe,['login','status'],{env,windowsHide:true,timeout:15000}).catch(()=>({}));
   if(!/logged in using chatgpt/i.test((status.stdout||'')+(status.stderr||'')))throw error('Apri Codex sul PC e accedi con ChatGPT (codex login).');

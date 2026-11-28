@@ -1,0 +1,14 @@
+{
+  "type":"object","additionalProperties":false,"required":["parts"],
+  "properties":{"parts":{"type":"array","items":{
+    "type":"object","additionalProperties":false,
+    "required":["name","shape","start","end","width","depth","tipRatio"],
+    "properties":{
+      "name":{"type":"string"},
+      "shape":{"type":"string","enum":["ellipsoid","capsule","taper","box"]},
+      "start":{"type":"array","items":{"type":"number"}},
+      "end":{"type":"array","items":{"type":"number"}},
+      "width":{"type":"number"},"depth":{"type":"number"},"tipRatio":{"type":"number"}
+    }
+  }}}
+}

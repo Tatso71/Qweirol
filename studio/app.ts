@@ -21,7 +21,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(0,1.62,0);controls.enablePan=false;controls.minDistance=3.5;controls.maxDistance=12;controls.maxPolarAngle=Math.PI*.53;
 const angles=[.43,0,Math.PI*.5,Math.PI], labels=['Tre quarti','Fronte','Profilo','Retro'];
-function position(angle:number,cam=camera){cam.position.set(6.9*Math.sin(angle),2.78,6.9*Math.cos(angle));cam.lookAt(0,1.62,0);}
+let frameDistance=6.9;
+function position(angle:number,cam=camera){cam.position.set(frameDistance*Math.sin(angle),2.78,frameDistance*Math.cos(angle));cam.lookAt(0,1.62,0);}
 function view(i:number){position(angles[i]);controls.update();$('viewname').textContent=labels[i].toUpperCase();[...$('thumbnails').children].forEach((b,j)=>b.classList.toggle('active',i===j));}
 view(0);
 scene.add(new THREE.HemisphereLight(0xfff5e0,0x737b6a,1.85));
@@ -121,7 +122,7 @@ const refButton=button('Salva come riferimento',async()=>{
   try{await save(ref);toast('Personaggio salvato nella libreria');}catch(e){toast(e.message);}
 },'light wide');
 $('title').after(refButton);
-document.querySelector('aside > p.muted').textContent=state.base==='demo'?'Base · Cartografo':'Base · Manichino';
+document.querySelector('aside > p.muted').textContent=state.base==='blockout'?'Bozza Blender dalle viste approvate':state.base==='demo'?'Base · Cartografo':'Base · Manichino';
 if(state.conceptImage){const im=new Image();im.src=state.conceptImage;im.alt='Concept approvato';im.className='conceptPreview';document.querySelector('.views').append(im);}
 if(state.technicalViews){
   const guides=document.createElement('div');guides.className='imageGrid';
@@ -136,7 +137,13 @@ sync();pickingMode(false);
 function loaded(sceneRoot){
   model=sceneRoot;model.traverse(m=>{if(m.isMesh){m.geometry=m.geometry.clone();m.userData.original=m.geometry.attributes.position.array.slice();m.material=m.material.clone();m.castShadow=true;m.receiveShadow=true;m.material.metalness=.05;m.material.roughness=.88;m.scale.x*=state.edits[m.name]??1;}});
   if(state.base==='demo')model.traverse(m=>{if(m.isMesh && /^(Mantella|Cappuccio)/.test(m.name))m.material.color.setHex([0xbf522e,0x527d73,0x837199][state.variant]);});
-  scene.add(model);model.updateMatrixWorld(true);new THREE.Box3().setFromObject(model).getCenter(center);center.x=0;center.z=0;
+  scene.add(model);model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model);bounds.getCenter(center);center.x=0;center.z=0;
+  if(state.base==='blockout'){
+    const size=bounds.getSize(new THREE.Vector3()),radius=Math.hypot(size.x,size.z)/2;
+    const aspect=Math.min(1.36,host.clientWidth/Math.max(1,host.clientHeight));
+    frameDistance=Math.max(6.9,radius+Math.max(2,radius*1.1/(aspect*Math.tan(camera.fov*Math.PI/360))));
+    controls.maxDistance=Math.max(12,frameDistance*2);
+  }
   replay(model,state.strokes);
   if(step===3){
     model.traverse(m=>{if(m.isMesh)m.material=new THREE.MeshStandardMaterial({color:0xadafa8,roughness:1,metalness:0});});
@@ -153,5 +160,5 @@ function loaded(sceneRoot){
   refreshViews();view(0);updatePlane();draw();$('status').textContent=['Geometria neutra','Verifica UV','Materiali PBR'][step-3];
 }
 if(state.base==='neutral')loaded(mannequin());
-else new GLTFLoader().load('/cartografo.glb',gltf=>loaded(gltf.scene),undefined,()=>{
+else new GLTFLoader().load(state.base==='blockout'?'/api/blockouts/'+encodeURIComponent(state.blockoutId):'/cartografo.glb',gltf=>loaded(gltf.scene),undefined,()=>{
 $('status').textContent='Errore nel caricamento GLB';});

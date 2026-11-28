@@ -104,7 +104,7 @@ export function imageService(directory,generate=openaiImages,generateWithCodex=c
         db.exec('BEGIN IMMEDIATE');
         try{
           const imported=addImage(id,isView?'view':'concept',data.source,isView?data.angle:null,'Importazione',{bytes:Buffer.from(match[2],'base64'),mime:'image/'+match[1]},'local');
-          if(isView){(p.technicalViews??={})[data.angle]=media(imported);updateProject(p);}
+          if(isView){(p.technicalViews??={})[data.angle]=media(imported);p.stage=2;updateProject(p);}
           db.exec('COMMIT');return reply(200,{id:imported});
         }catch(e){db.exec('ROLLBACK');throw e;}
       }
@@ -128,7 +128,7 @@ export function imageService(directory,generate=openaiImages,generateWithCodex=c
         try{
           const latest=getProject(id);
           const ids=results.map(img=>addImage(id,op==='view'?'view':'concept',op==='view'?winner.id:source?.id,data.angle,prompt,img,provider==='codex'?'codex-imagegen':model));
-          if(op==='view'&&latest.winnerId===winner.id){(latest.technicalViews??={})[data.angle]=media(ids[0]);updateProject(latest);}
+          if(op==='view'&&latest.winnerId===winner.id){(latest.technicalViews??={})[data.angle]=media(ids[0]);latest.stage=2;updateProject(latest);}
           db.exec('COMMIT');return reply(200,{ids});
         }catch(e){db.exec('ROLLBACK');throw e;}
       }finally{busy.delete(id);}
