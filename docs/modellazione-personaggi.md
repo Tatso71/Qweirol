@@ -27,6 +27,14 @@ Sono funzionalità documentate dai produttori. Tempi, qualità e costi sul perso
 4. **Scolpire dal grande al piccolo.** Usare Move a grande raggio per correggere il contorno della mandibola o l’arco dorsale. Costruire zigomi, pettorali e pieghe portanti con Clay e Flatten. Usare Smooth sulle transizioni e maschere per proteggere i bordi. A silhouette approvata, aumentare la risoluzione per palpebre, cuciture e pieghe minute. Registrare una versione prima di ogni ricampionamento che cambia la topologia.
 5. **Gestire una revisione tardiva.** Se il direttore artistico allarga le spalle, duplicare il blockout, cambiare posizione delle articolazioni e raccordare i volumi. Proiettare il dettaglio precedente solo dove le due superfici corrispondono. Segnalare le zone da riprendere e conservare la versione precedente. La prova decisiva è quanta parte di collo, costume e ascelle richiede ritocco.
 
+## Revisione interattiva delle fasi 3D
+
+Dopo la scelta del concept e delle guide tecniche, il modeler rende disponibili versioni 3D successive: composizione delle primitive, silhouette con i volumi raccordati, scultura dei dettagli e mesh da gioco. L’utente può aprire ciascuna versione, ruotarla liberamente, ingrandirla e spostare l’inquadratura. Passando da una versione all’altra può mantenere la stessa camera per giudicare cosa è cambiato.
+
+Per chiedere un perfezionamento, l’utente ruota il modello fino a vedere la parte interessata, marca la zona sulla superficie e descrive la correzione. La selezione interessa la superficie visibile sotto il puntatore, anche quando un’altra parte è allineata dietro di essa. La nota conserva il riferimento alla versione e alla zona 3D durante la rotazione. Il modeler presenta il ritocco in una nuova versione, confrontabile con la precedente dalla stessa angolazione.
+
+**Prova di utilizzo proposta.** Indicare una sporgenza dal retro, ruotare il modello, tornare alla nota e chiedere di ridurla. Confrontare le due versioni da dietro e di profilo per verificare che sia cambiata la parte indicata.
+
 ## Dalla scultura alla mesh di gioco
 
 | Passaggio | Decisione e controllo pratico |
@@ -48,8 +56,10 @@ Il punto di ingresso per il modellatore è un **set di reference approvato**. Pu
 
 **Uso nel modellatore.** Etichettare ogni immagine con vista e lato anatomico. Regolare scala e traslazione sui punti di riferimento. L’utente può sovrapporre contorno e render con opacità variabile, rigenerare una sola vista incoerente e approvare il set. Le immagini generate possono divergere su profondità e parti nascoste. Se il profilo contraddice il fronte, decide l’artista e si salva la correzione nella tavola. Una vista generata non equivale a una proiezione calibrata del modello.
 
+**Varianti nella galleria.** Prima di dichiarare il vincitore, l’utente può selezionare uno screenshot e chiedere altre proposte in quella direzione, anche specificando cosa cambiare. Le nuove immagini si affiancano alle precedenti. Il ciclo può ripetersi e ciascuna proposta resta selezionabile come vincitrice.
+
 ## Primo esperimento e decisioni aperte
 
 Eseguire lo stesso flusso con due prompt che descrivono strutture diverse. Generare le viste per ciascuno e costruire le masse primarie. Verificare che numero e disposizione delle parti seguano le immagini. Per ogni soggetto confrontare il blockout a primitive con una mesh generata dalle stesse viste. Richiedere poi la modifica di un volume identificabile e misurare fedeltà della silhouette, tempo di correzione e ritocchi sulle parti vicine. I soggetti usati per la prova sono dati di test.
 
-Restano aperte la scelta dell’interfaccia, l’identità del servizio immagini e il modo in cui l’utente può intervenire sulle primitive 3D. Piattaforma di gioco, distanza della camera e budget di esportazione si specificano per il singolo asset quando disponibili.
+Restano aperte la scelta della piattaforma del modellatore e l’identità del servizio immagini. Piattaforma di gioco, distanza della camera e budget di esportazione si specificano per il singolo asset quando disponibili.
