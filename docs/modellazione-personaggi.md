@@ -31,6 +31,18 @@ Dalla bozza approvata, l’utente indica quale area approfondire. Il modeler la 
 4. **Scolpire dal grande al piccolo.** Usare Move a grande raggio per correggere il contorno della mandibola o l’arco dorsale. Costruire zigomi, pettorali e pieghe portanti con Clay e Flatten. Usare Smooth sulle transizioni e maschere per proteggere i bordi. A silhouette approvata, aumentare la risoluzione per palpebre, cuciture e pieghe minute. Registrare una versione prima di ogni ricampionamento che cambia la topologia.
 5. **Gestire una revisione tardiva.** Se il direttore artistico allarga le spalle, duplicare il blockout, cambiare posizione delle articolazioni e raccordare i volumi. Proiettare il dettaglio precedente solo dove le due superfici corrispondono. Segnalare le zone da riprendere e conservare la versione precedente. La prova decisiva è quanta parte di collo, costume e ascelle richiede ritocco.
 
+## Vestiti e accessori
+
+Nella prima bozza il personaggio appare già vestito come nel concept. Per ogni capo il modeler propone **integrato nel corpo** oppure **mesh separata**, con una breve motivazione. Valuta quanto il capo si stacca dal corpo, come deve deformarsi e se il gioco permette di toglierlo o sostituirlo. Quest’ultima informazione viene dal prompt o dall’utente. Durante la revisione della figura intera l’utente può selezionare un capo, correggere la proposta e salvare la scelta in quella revisione.
+
+| Caso | Costruzione proposta | Verifica |
+| --- | --- | --- |
+| Maglietta aderente e permanente | Modellare il tessuto come superficie esterna del busto, con geometria continua alla pelle esposta su collo e braccia. Conservare una zona selezionabile per colore, rugosità e trama del tessuto. | Controllare che orlo e scollo restino leggibili e che il tessuto segua la spalla quando il braccio si solleva. |
+| Cappello o zaino | Costruire una mesh distinta. Un cappello rigido può seguire la testa tramite un punto di attacco. Per uno zaino controllare anche il contatto degli spallacci con il torace. | Nascondere il pezzo e verificare che la superficie sottostante sia completa se il giocatore potrà rimuoverlo. |
+| Giaccone voluminoso, anche permanente | Modellare un guscio separato con spazio per gli strati sottostanti. Dare spessore a collo, apertura e polsini dove il bordo interno può vedersi. Il capo può condividere lo scheletro del corpo. | Ruotare il modello e provare la flessione di braccia e busto per individuare compenetrazioni e aperture indesiderate. |
+
+Una maglietta sostituibile può quindi richiedere una mesh separata anche se aderente. Conservare le forme sorgente rende possibile rivedere la scelta prima della retopologia e del baking. Se l’utente corregge la proposta, la memoria può associare la decisione al suo motivo, per esempio «questo capo fa parte di un costume intercambiabile».
+
 ## Revisione interattiva delle fasi 3D
 
 Dopo la scelta del concept e delle guide tecniche, il modeler rende disponibili versioni 3D successive: composizione delle primitive, silhouette con i volumi raccordati, scultura dei dettagli e mesh da gioco. L’utente può aprire ciascuna versione, ruotarla liberamente, ingrandirla e spostare l’inquadratura. Passando da una versione all’altra può mantenere la stessa camera per giudicare cosa è cambiato.
