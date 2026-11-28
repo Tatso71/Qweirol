@@ -30,10 +30,10 @@ export async function imagePanel(panel,step,onReady=()=>{}){
   }
   function connect(){
     const box=element('details');box.open=!info.configured;
-    box.append(element('summary',info.configured?'Connessione OpenAI · configurata':'Collega GPT Image'));
+    box.append(element('summary',info.configured?'Chiave API presente nella sessione':'Collega GPT Image'));
     const label=element('label','Chiave API OpenAI'),input=element('input');input.type='password';input.autocomplete='off';input.spellcheck=false;label.append(input);
     box.append(label,element('p','La chiave rimane in memoria sul server locale fino alla sua chiusura. Le immagini usano il credito del progetto API.','muted'),
-      button('Collega alla sessione',async()=>{const key=input.value.trim();input.value='';await request('/api/images/connect',{key});await reload('Chiave configurata.');}));fields.append(box);
+      button('Collega alla sessione',async()=>{const key=input.value.trim();input.value='';await request('/api/images/connect',{key});await reload('Chiave ricevuta. L’accesso alle immagini viene verificato durante la generazione.');}));fields.append(box);
   }
   function render(){
     fields.replaceChildren();connect();
@@ -44,6 +44,9 @@ export async function imagePanel(panel,step,onReady=()=>{}){
       const generate=button('Genera 3 proposte',async()=>{
         status.textContent='GPT Image sta preparando tre concept…';const out=await request(url(),{op:'generate'});chosen=out.ids[0];await reload('Tre proposte aggiunte alla galleria.');
       },'accent');generate.disabled=!info.configured;fields.append(generate);
+      const single=button('Genera 1 proposta',async()=>{
+        status.textContent='GPT Image sta preparando un concept…';const out=await request(url(),{op:'generate',count:1});chosen=out.ids[0];await reload('Proposta aggiunta alla galleria.');
+      });single.disabled=!info.configured;fields.append(single);
       const upload=element('details');upload.append(element('summary','Importa un concept esistente'));
       const file=element('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Importa concept');
       file.onchange=async()=>{if(!file.files[0])return;fields.disabled=true;try{chosen=(await importFile(file.files[0])).id;await reload('Concept importato.');}catch(e){status.textContent=e.message;}finally{fields.disabled=false;}};upload.append(file);

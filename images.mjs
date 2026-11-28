@@ -7,6 +7,26 @@ const model=process.env.QWEIROL_IMAGE_MODEL||'gpt-image-2';
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const media=id=>'/api/images/media/'+id;
 
+async function providerError(response){
+  const detail=(await response.json().catch(()=>null))?.error;
+  const reasons=[detail?.code,detail?.type];
+  const has=(...codes)=>codes.some(c=>reasons.includes(c));
+  if(has('insufficient_quota','credit_balance_exhausted','billing_hard_limit_reached','usage_limit_reached')){
+    const code=reasons.find(c=>['insufficient_quota','credit_balance_exhausted','billing_hard_limit_reached','usage_limit_reached'].includes(c));
+    return fail(429,`Quota API non disponibile (${code}). Controlla saldo e limite di spesa dell’organizzazione API a cui appartiene la chiave.`);
+  }
+  if(response.status===429){
+    if(has('rate_limit_exceeded','rate_limit_error','rate_limit_reached')||(!detail?.code && /rate.limit reached|requests per min|images per min/i.test(detail?.message||''))){
+      const wait=Number(response.headers.get('retry-after'));
+      const advice=wait>0 && Number.isFinite(wait)?`Riprova tra ${Math.ceil(wait)} secondi.`:'Attendi prima di riprovare.';
+      return fail(429,'Limite temporaneo di frequenza delle richieste API. '+advice+' Puoi provare con una sola proposta.');
+    }
+    return fail(429,'OpenAI ha risposto HTTP 429 senza una causa riconosciuta. Controlla saldo e limiti API.');
+  }
+  const msg={401:'Chiave OpenAI non valida.',403:'Il progetto API non ha accesso al modello immagini.',400:'OpenAI ha rifiutato la richiesta. Controlla prompt, immagine e modello configurato.'};
+  return fail(502,msg[response.status]||'OpenAI non ha completato la generazione. Riprova più tardi.');
+}
+
 export async function openaiImages({key,prompt,source,count},send=fetch){
   const fields={model,prompt,n:count,size:'1024x1024',quality:'medium',output_format:'png'};
   const headers={Authorization:'Bearer '+key};let body;
@@ -16,10 +36,7 @@ export async function openaiImages({key,prompt,source,count},send=fetch){
     body.append('image[]',new Blob([source.bytes],{type:source.mime}),'reference.'+source.mime.split('/')[1]);
   }else{headers['Content-Type']='application/json';body=JSON.stringify(fields);}
   const response=await send('https://api.openai.com/v1/images/'+(source?'edits':'generations'),{method:'POST',headers,body,signal:AbortSignal.timeout(480000)});
-  if(!response.ok){
-    const msg={401:'Chiave OpenAI non valida.',403:'Il progetto API non ha accesso al modello immagini.',429:'Limite API raggiunto. Controlla credito e limiti del progetto OpenAI.',400:'OpenAI ha rifiutato la richiesta. Controlla prompt, immagine e modello configurato.'};
-    throw fail(502,msg[response.status]||'OpenAI non ha completato la generazione. Riprova più tardi.');
-  }
+  if(!response.ok)throw await providerError(response);
   const result=await response.json();
   if(!Array.isArray(result.data)||result.data.length!==count||result.data.some(d=>!d.b64_json))throw fail(502,'Risposta immagini incompleta.');
   return result.data.map(d=>({bytes:Buffer.from(d.b64_json,'base64'),mime:'image/png'}));
@@ -95,7 +112,7 @@ export function imageService(directory,generate=openaiImages){
           'Un solo personaggio a figura intera per immagine, silhouette leggibile, presentazione artistica. Nessuna tavola tecnica, nessun testo.',brief,instructions].join('\n');
       busy.add(id);
       try{
-        const results=await generate({key,prompt,count:op==='view'?1:op==='variants'?2:3,source:op==='view'?winner:op==='variants'?source:null});
+        const results=await generate({key,prompt,count:op==='view'?1:op==='variants'?2:data.count===1?1:3,source:op==='view'?winner:op==='variants'?source:null});
         db.exec('BEGIN IMMEDIATE');
         try{
           const latest=getProject(id);

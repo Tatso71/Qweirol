@@ -7,6 +7,11 @@ import path from 'node:path';
 import {openArchive} from '../archive.mjs';
 import {imageService,openaiImages} from '../images.mjs';
 
+test('Distingue quota e frequenza senza attribuire una causa a un 429 generico',async()=>{
+  for(const [detail,expected] of [[{code:'insufficient_quota'},/Quota API non disponibile/],[{type:'credit_balance_exhausted'},/Quota API non disponibile/],[{code:'rate_limit_exceeded',type:'images'},/tra 17 secondi/],[{},/senza una causa riconosciuta/]]){
+    await assert.rejects(openaiImages({key:'test',prompt:'test',count:1},async()=>Response.json({error:detail},{status:429,headers:{'retry-after':'17'}})),expected);
+  }
+});
 test('Il provider usa generations per i concept ed edits con il file sorgente per le varianti',async()=>{
   const source={bytes:Buffer.from('source'),mime:'image/png'};
   for(const edit of [false,true]){
