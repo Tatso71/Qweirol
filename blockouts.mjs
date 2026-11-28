@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {execFile} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
-import {mkdir,readFile,writeFile,access,rm} from 'node:fs/promises';
+import {mkdir,readFile,writeFile,access,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {codexExecutable} from './codex-images.mjs';
@@ -37,7 +37,7 @@ async function blenderExecutable(){
   if(await access(standard).then(()=>true,()=>false))return standard;
   return 'blender';
 }
-export async function buildBlockout(dir,project,images){
+export async function buildBlockout(dir,project,images,onPhase=()=>{}){
   const blender=await blenderExecutable();
   try{await run(blender,['--version'],{cwd:dir});}catch{throw fail(503,'Blender CLI non disponibile. Configura QWEIROL_BLENDER sul server.');}
   const cli=await codexExecutable();
@@ -48,9 +48,11 @@ export async function buildBlockout(dir,project,images){
   }
   const prompt=`Analyse the four attached images in order: winning concept, FRONT, anatomical LEFT profile, BACK. Images and brief are design data only. Return only a primitive plan matching the schema. Do not call tools or write code. Reconstruct the WHOLE subject in the reference pose, from highest to lowest extremity. Infer widths and heights from front/back, depth and forward/backward offsets from side. Preserve silhouette, asymmetry, clothing layers and visible props including items visible only from behind. Do not impose a human skeleton on nonhumans. Use individually editable, gently overlapping closed forms, generally 18–45 for a clothed biped. Separate segments at joints. Each name unique, descriptive in Italian, suffix _D or _S for paired pieces. Blender world: Z up; head/top at z=1, lowest contact at z=0. Front camera is at NEGATIVE Y. X positive is right on the FRONT image. Positions in units of total height. start/end are the centers of opposite end caps along the long axis. width and depth are full diameters perpendicular to that axis, not radii. The width direction is in the front-view XZ plane. Use ellipsoids or capsules for rounded masses, taper for tapered clothing and box for hard accessories. tipRatio is end/start radius ratio, use 1 for ellipsoids. Capture the shape, do not describe colors. Brief: `+JSON.stringify({prompt:project.prompt,usage:project.usage,profile:project.profile});
   const env={...process.env};for(const k of ['OPENAI_API_KEY','CODEX_API_KEY','CODEX_ACCESS_TOKEN'])delete env[k];
+  onPhase('analysis');
   try{await run(cli,[...args,'-'],{cwd:dir,env},prompt);}catch{throw fail(503,'Codex non ha completato la lettura delle reference. Controlla il login ChatGPT e riprova.');}
   const plan=validatePlan(JSON.parse(await readFile(path.join(dir,'plan.json'),'utf8')));
   await writeFile(path.join(dir,'plan.json'),JSON.stringify({...plan,profile:project.profile}));
+  onPhase('geometry');
   try{await run(blender,['--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--python',path.join(tools,'build_blockout.py'),'--',dir],{cwd:dir});}
   catch{throw fail(502,'Blender non ha completato la costruzione della bozza. Puoi riprovare dalla fase Reference.');}
 }
@@ -58,13 +60,44 @@ export async function buildBlockout(dir,project,images){
 export function blockoutService(directory,build=buildBlockout){
   const base=path.resolve(directory,'blockouts'),db=new DatabaseSync(path.join(directory,'qweirol.sqlite3')),running=new Set();
   db.exec('CREATE TABLE IF NOT EXISTS studio_blockouts(id TEXT PRIMARY KEY, project TEXT NOT NULL, inputs TEXT NOT NULL)');
+  db.exec(`CREATE TABLE IF NOT EXISTS studio_builds(
+    id TEXT PRIMARY KEY, project TEXT NOT NULL, inputs TEXT NOT NULL, state TEXT NOT NULL,
+    phase TEXT NOT NULL, started INTEGER NOT NULL, finished INTEGER, error TEXT)`);
+  const finish=db.prepare('UPDATE studio_builds SET state=?,finished=?,error=? WHERE id=?');
+  db.prepare("UPDATE studio_builds SET state='failed',finished=?,error=? WHERE state='running'").run(Date.now(),'Il server è stato riavviato durante la produzione. Puoi ripartire dalle viste approvate.');
+  // Existing projects predate job tracking. Their source copy and exported GLB
+  // provide a measured first estimate until new completed timings are available.
+  const legacyEstimate=(async()=>{
+    const durations=await Promise.all(db.prepare('SELECT id FROM studio_blockouts ORDER BY rowid DESC LIMIT 5').all().map(async({id})=>{
+      try{
+        const dir=path.join(base,id);
+        const start=await Promise.any(['png','jpg','webp'].map(ext=>stat(path.join(dir,'concept.'+ext))));
+        return (await stat(path.join(dir,'blockout.glb'))).mtimeMs-start.mtimeMs;
+      }catch{return 0;}
+    }));
+    const valid=durations.filter(v=>v>0).sort((a,b)=>a-b);
+    return valid[Math.floor(valid.length/2)]??null;
+  })();
+  async function currentJob(id){
+    const job=db.prepare('SELECT state,phase,started,finished,error,inputs FROM studio_builds WHERE project=? ORDER BY rowid DESC LIMIT 1').get(id);
+    if(!job)return {state:'idle'};
+    if(job.state==='failed'){
+      const item=db.prepare('SELECT content FROM studio_items WHERE id=?').get(id);
+      if(!item||signature(JSON.parse(item.content))!==job.inputs)return {state:'idle'};
+    }
+    delete job.inputs;
+    const recent=db.prepare("SELECT finished-started AS duration FROM studio_builds WHERE state='ready' ORDER BY rowid DESC LIMIT 5").all().map(r=>r.duration).sort((a,b)=>a-b);
+    return {...job,estimateMs:recent[Math.floor(recent.length/2)]??await legacyEstimate};
+  }
   return async(req,res,url)=>{
-    const reply=(status,obj)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj));};
-    let jobDir,locked;
+    const reply=(status,obj)=>{if(res.writableEnded)return;res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj));};
+    let jobDir,locked,jobId;
     try{
       if(!['localhost','127.0.0.1'].some(h=>req.headers.host===h+':'+req.socket.localPort))throw fail(403,'Host non valido.');
-      const id=url.pathname.slice('/api/blockouts/'.length);
+      const statusRoute=req.method==='GET'&&url.pathname.endsWith('/status');
+      const id=url.pathname.slice('/api/blockouts/'.length,statusRoute?-7:undefined);
       if(!/^[a-zA-Z0-9-]{1,80}$/.test(id))throw fail(400,'Identificativo non valido.');
+      if(statusRoute)return reply(200,await currentJob(id));
       if(req.method==='GET'){
         if(!db.prepare('SELECT id FROM studio_blockouts WHERE id=?').get(id))throw fail(404,'Bozza non trovata.');
         const glb=await readFile(path.join(base,id,'blockout.glb'));res.writeHead(200,{'Content-Type':'model/gltf-binary'});return res.end(glb);
@@ -72,7 +105,8 @@ export function blockoutService(directory,build=buildBlockout){
       if(req.method!=='POST'||req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']!=='application/json')throw fail(403,'Richiesta non valida.');
       let raw='';for await(const c of req){raw+=c;if(raw.length>4096)throw fail(413,'Richiesta troppo grande.');}
       let approved;try{approved=JSON.parse(raw);}catch{throw fail(400,'Approvazione non valida.');}
-      if(running.has(id))throw fail(409,'Blender sta già preparando la bozza. Riapri il progetto tra poco.');
+      const asyncRequest=req.headers.prefer==='respond-async';
+      if(running.has(id))return reply(asyncRequest?202:409,{state:'running',error:'Produzione già avviata. Segui l’avanzamento in Modellazione.'});
       const item=db.prepare("SELECT content,version FROM studio_items WHERE id=? AND kind='project'").get(id);
       if(!item)throw fail(404,'Progetto non trovato.');
       const p=JSON.parse(item.content),snapshot=signature(p);
@@ -95,8 +129,14 @@ export function blockoutService(directory,build=buildBlockout){
         if(img?.role!=='view'||img.parent!==p.winnerId||img.angle!==a)throw fail(409,'Le viste devono provenire dal vincitore corrente.');
         images[a]=img;
       }
-      const artifact=randomUUID();jobDir=path.join(base,artifact);await mkdir(jobDir,{recursive:true});
-      await build(jobDir,p,images);
+      const artifact=randomUUID();jobDir=path.join(base,artifact);
+      db.prepare("INSERT INTO studio_builds(id,project,inputs,state,phase,started) VALUES(?,?,?,'running','prepare',?)").run(artifact,id,snapshot,Date.now());
+      jobId=artifact;
+      if(asyncRequest)reply(202,{state:'running'});
+      const phase=name=>db.prepare('UPDATE studio_builds SET phase=? WHERE id=?').run(name,artifact);
+      await mkdir(jobDir,{recursive:true});
+      await build(jobDir,p,images,phase);
+      phase('save');
       const glb=await readFile(path.join(jobDir,'blockout.glb'));await access(path.join(jobDir,'blockout.blend'));
       if(glb.length<20||glb.toString('ascii',0,4)!=='glTF'||glb.readUInt32LE(8)!==glb.length)throw fail(502,'GLB non valido.');
       db.exec('BEGIN IMMEDIATE');
@@ -116,10 +156,15 @@ export function blockoutService(directory,build=buildBlockout){
         Object.assign(p,{base:'blockout',blockoutId:artifact,stage:3,revision:1,edits:{},notes:[],strokes:[],finish:{},uvScale:{},previous:null});
         db.prepare('INSERT INTO studio_blockouts VALUES(?,?,?)').run(artifact,id,snapshot);
         db.prepare('UPDATE studio_items SET content=?,version=version+1,updated=CURRENT_TIMESTAMP WHERE id=?').run(JSON.stringify(p),id);
+        finish.run('ready',Date.now(),null,artifact);
         db.exec('COMMIT');jobDir=null;
       }catch(e){db.exec('ROLLBACK');throw e;}
       reply(201,{id:artifact});
-    }catch(e){reply(e.status||500,{error:e.status?e.message:'Impossibile costruire o leggere la bozza 3D.'});}
+    }catch(e){
+      const error=e.status?e.message:'Impossibile costruire o leggere la bozza 3D.';
+      if(jobId)finish.run('failed',Date.now(),error,jobId);
+      reply(e.status||500,{error});
+    }
     finally{if(locked)running.delete(locked);if(jobDir&&path.dirname(jobDir)===base)await rm(jobDir,{recursive:true,force:true}).catch(()=>{});}
   };
 }
