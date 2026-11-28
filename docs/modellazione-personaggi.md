@@ -68,6 +68,20 @@ Nella prima bozza il personaggio appare già vestito come nel concept. Per ogni 
 
 Una maglietta sostituibile può quindi richiedere una mesh separata anche se aderente. Conservare le forme sorgente rende possibile rivedere la scelta prima della retopologia e del baking. Se l’utente corregge la proposta, la memoria può associare la decisione al suo motivo, per esempio «questo capo fa parte di un costume intercambiabile».
 
+## Progettare insieme giunture, topologia e texture
+
+**Nella bozza intera**, identificare le parti mobili dai casi d’uso e segnare sul modello i centri di rotazione, le direzioni di movimento e le pose più impegnative. Per ogni raccordo il modeler propone una superficie continua, una costruzione a pezzi sovrapposti oppure una combinazione delle due. L’utente può correggere questa scelta prima della fusione dei volumi. Nello stesso passaggio individuare i motivi grafici che dovranno rimanere leggibili, come una striscia che attraversa spalla e manica.
+
+| Costruzione | Come impostare la geometria | Cosa verificare |
+| --- | --- | --- |
+| Continua, come una spalla scoperta | Collegare braccio e busto con una superficie continua. Nella mesh destinata a deformarsi, guidare gli spigoli attorno al deltoide e sotto l’ascella e distribuire vertici anche sul lato che si distende. Regolare insieme centro articolare e transizione dei pesi. | Sollevare il braccio e portarlo in avanti. Osservare il volume della spalla, le pieghe dell’ascella e l’allungamento della texture. |
+| A pezzi, come un braccio che entra nel busto | Conservare le due superfici distinte anche durante il remesh. Modellare la parte nascosta necessaria alla rotazione e provare il pivot nell’innesto. Per un pezzo rigido è sufficiente il collegamento al relativo osso. | Ruotare fino alle pose previste e controllare da più lati che il raccordo resti coperto e che le superfici visibili non si attraversino. |
+| Mista, come una spallina rigida su una manica | Distribuire i pesi sulla manica e mantenere distinta la protezione. Provare posizione e attacco della spallina sopra il tessuto deformato. | Verificare nella stessa posa il contorno esterno, lo spazio fra gli strati e la continuità del disegno sulla manica. |
+
+**Alla prima mesh di prova**, prima del dettaglio fine, verificare sulla zona il percorso degli spigoli, i tagli UV e un primo skinning. Posizionare le ossa secondo il movimento richiesto; disporre i vertici dove serve sostenere la piega. Scegliere le cuciture UV tenendo conto della visibilità e del disegno da applicare. Un taglio UV permette di aprire una superficie continua mantenendo saldata la geometria. Una scacchiera rivela stiramenti e variazioni di scala; una striscia o un motivo di prova rivela disallineamenti che la scacchiera può rendere poco evidenti.
+
+**Nella revisione 3D**, proporre la stessa inquadratura in posa di riposo e nella posa di prova, con visualizzazione a scelta di spigoli, scacchiera, texture o pesi. Se il difetto compare già a riposo, verificare UV e geometria; se emerge piegando il pezzo, confrontare anche pivot, distribuzione dei vertici e pesi. Dopo modifiche di topologia ripetere le verifiche sulla nuova revisione prima del baking e della pesatura definitivi. Sono sufficienti pose statiche di prova.
+
 ## Revisione interattiva delle fasi 3D
 
 Dopo la scelta del concept e delle guide tecniche, il modeler rende disponibili versioni 3D successive: composizione delle primitive, silhouette con i volumi raccordati, scultura dei dettagli e mesh da gioco. L’utente può aprire ciascuna versione, ruotarla liberamente, ingrandirla e spostare l’inquadratura. Passando da una versione all’altra può mantenere la stessa camera per giudicare cosa è cambiato.
