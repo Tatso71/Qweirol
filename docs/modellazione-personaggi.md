@@ -35,6 +35,18 @@ Per chiedere un perfezionamento, l’utente ruota il modello fino a vedere la pa
 
 **Prova di utilizzo proposta.** Indicare una sporgenza dal retro, ruotare il modello, tornare alla nota e chiedere di ridurla. Confrontare le due versioni da dietro e di profilo per verificare che sia cambiata la parte indicata.
 
+## Avanzamento e apprendimento dalle revisioni
+
+**Fermarsi a ogni fase è il comportamento iniziale.** Il modeler salva la versione e aspetta. L’utente può ruotarla, chiedere un ritocco nella stessa fase oppure approvarla e avviare la successiva. Lo stato di attesa si conserva alla riapertura del progetto.
+
+Quando l’utente si fida del risultato, può indicare un punto di arrivo, per esempio «procedi fino alla scultura dei dettagli». Il modeler conserva le versioni intermedie e si ferma al punto indicato. L’utente può interrompere prima e riprendere passo per passo. L’autorizzazione vale per quel tratto di lavoro; le fasi attraversate in automatico restano distinguibili dalle versioni approvate personalmente.
+
+**Meccanismo proposto per la prima versione.** Usare una memoria persistente delle revisioni. Per ogni correzione conservare il contesto del prompt, la fase, la parte interessata, il confronto prima/dopo e l’esito della revisione. Il dato più utile è la sequenza completa: quale risultato ha richiesto un intervento, quale modifica è stata fatta e quale versione l’utente ha scelto.
+
+Una correzione guida subito il personaggio corrente. Se correzioni simili ricorrono in più lavori, Qweirol può proporre una preferenza riutilizzabile, mostrarne gli esempi e lasciarne decidere l’ambito all’utente. Per esempio, se un accessorio viene spesso saldato al corpo e l’utente approva ogni volta la sua separazione, il modeler può proporre di mantenere distinti gli accessori rimovibili già nella fase delle primitive. Nei lavori successivi recupera la preferenza quando è pertinente al nuovo prompt e alle viste approvate. L’utente può modificarla o eliminarla. Prompt e reference correnti hanno precedenza sulle preferenze salvate.
+
+**Come valutare il miglioramento.** Su nuovi personaggi confrontabili misurare, per fase, quante correzioni vengono ripetute e quanto tempo serve per arrivare a una versione approvata. Confrontare anche una serie di prove con e senza memoria sullo stesso brief. Registrare quando una preferenza viene accettata, corretta o scartata. Un calo dei ritocchi accompagnato da approvazioni esplicite può motivare il suggerimento di procedere per più fasi; il punto di arresto lo sceglie sempre l’utente.
+
 ## Dalla scultura alla mesh di gioco
 
 | Passaggio | Decisione e controllo pratico |
