@@ -4,14 +4,17 @@ import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import { openArchive } from './archive.mjs';
+import { imageService } from './images.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const archive = openArchive(process.env.QWEIROL_DATA || path.join(root,'data'));
+const images=imageService(process.env.QWEIROL_DATA || path.join(root,'data'));
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.ts':'text/javascript','.glb':'model/gltf-binary','.jpg':'image/jpeg'};
 const routes = [['/addons/','node_modules/three/examples/jsm'],['/lib/','node_modules/three/build'],['/','studio']];
 const server = http.createServer(async (req,res) => {
   try {
     const url = new URL(req.url,'http://localhost');
+    if(url.pathname.startsWith('/api/images/'))return await images(req,res,url);
     if (/^\/api\/items(?:\/|$)/.test(url.pathname)) return await archive(req,res,url);
     const [prefix,folder] = routes.find(([p]) => url.pathname.startsWith(p));
     const base = path.join(root,folder);

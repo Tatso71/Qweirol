@@ -115,6 +115,10 @@ Una correzione guida subito il personaggio corrente. Se correzioni simili ricorr
 
 ## Collegamento previsto con GPT Image
 
+**Uso nella GUI locale.** Nella fase Concept, collegare la chiave API OpenAI alla sessione oppure avviare il server con `OPENAI_API_KEY` già configurata. La chiave inserita dalla GUI rimane nella memoria del processo. Il pulsante «Genera 3 proposte» invia prompt, casi d’uso e profilo visivo all’API immagini. Selezionando una proposta è possibile descrivere una modifica e generare due varianti dall’immagine selezionata. Tutte le proposte rimangono nella galleria. Il modello predefinito è `gpt-image-2`; il server consente di impostarlo con `QWEIROL_IMAGE_MODEL`.
+
+«Scegli come vincitore» registra la scelta e apre la fase Reference. Qui si possono generare fronte, profilo sinistro e retro, insieme o una vista alla volta. Ogni vista usa come input il file del vincitore. Cambiare vincitore richiede un nuovo set di viste. Dopo l’approvazione le tre immagini sono consultabili nella vista di modellazione. Il database locale conserva i file e la provenienza delle immagini generate.
+
 Il punto di ingresso per il modellatore è un **set di reference approvato**. Può arrivare dall’API immagini di OpenAI oppure dall’importazione di tavole preparate con un GPT esistente. La scelta del servizio preciso è aperta. [Guida OpenAI alla generazione e modifica di immagini](https://developers.openai.com/api/docs/guides/image-generation)
 
 **1. Scegliere il personaggio.** Dal prompt generare una galleria di screenshot di concept con `POST /v1/images/generations`. Ogni immagine presenta una possibile interpretazione del personaggio. Posa e inquadratura sono libere e servono a far leggere aspetto, proporzioni e stile. La selezione esplicita di un’immagine vincitrice apre la fase tecnica. Se l’utente la ritocca con un prompt, può scegliere la revisione che farà da guida.

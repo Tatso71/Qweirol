@@ -1,3 +1,4 @@
+import {imagePanel} from './concepts.js';
 import {state,fresh,demo,save,read,link,stages,element,action} from './store.js';
 const main=document.querySelector('main'), root=document.querySelector('#library');
 main.hidden=true;root.hidden=false;
@@ -42,22 +43,16 @@ function workflow(step){
     form.onsubmit=async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(form));if(!values.name.trim()||!values.prompt.trim())return;
       const b=form.querySelector('button');b.disabled=true;try{Object.assign(state,values,{stage:Math.max(state.stage,1)});await save();go(link(state.id,1));}catch(err){alert(err.message);b.disabled=false;}};
   }else if(step===1){
-    panel.append(element('h2','Scegli il concept'),element('p','Carica un’immagine come guida oppure prosegui con la base 3D del progetto.','muted'));
-    if(state.base==='demo'){
-      const choices=element('div',null,'actions');['Terra rossa','Salvia','Crepuscolo'].forEach((name,i)=>{
-        const b=action(name,async()=>{state.variant=i;await save();workflow(1);},'card');const im=element('img');im.src='/concept-'+i+'.jpg';im.alt='';b.prepend(im);b.setAttribute('aria-pressed',String(i===state.variant));choices.append(b);
-      });panel.append(choices);
-    }
-    const preview=element('img',null,'conceptPreview');preview.alt='Concept scelto';if(state.conceptImage)preview.src=state.conceptImage;else preview.hidden=true;
-    const file=element('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Carica concept');
-    file.onchange=async()=>{const f=file.files[0];if(!f)return;try{const bitmap=await createImageBitmap(f);const c=document.createElement('canvas');const ratio=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));c.width=bitmap.width*ratio;c.height=bitmap.height*ratio;c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();state.conceptImage=c.toDataURL('image/jpeg',.82);await save();preview.src=state.conceptImage;preview.hidden=false;}catch{alert('Impossibile salvare questa immagine');}};
-    panel.append(file,preview,action('Conferma e prepara le reference',async()=>{state.stage=Math.max(state.stage,2);await save();go(link(state.id,2));},'accent'));
+    panel.append(element('h2','Scegli il concept'));
+    void imagePanel(panel,1);
   }else{
-    panel.append(element('h2','Reference e base 3D'),element('p','Il concept resta visibile come guida nello studio. In questa versione scegli la geometria iniziale.','muted'));
-    if(state.conceptImage){const im=element('img',null,'conceptPreview');im.src=state.conceptImage;im.alt='Concept approvato';panel.append(im);}
+    panel.append(element('h2','Viste tecniche per il modeler'));
+    const handoff=element('section');handoff.hidden=true;
+    void imagePanel(panel,2,ready=>{handoff.hidden=!ready;});
+    panel.append(handoff);
     const first=state.sourceRef?'Personaggio dalla libreria':state.base==='demo'?'Cartografo dimostrativo':'Manichino a primitive';
-    panel.append(action('Apri modello · '+first,async()=>{state.stage=Math.max(3,state.stage);await save();go(link(state.id,3));},'accent'));
-    for(const ref of availableRefs)row(panel,ref.name,'Personaggio di riferimento','Usa questa base',async()=>{
+    handoff.append(action('Approva le viste e apri il modello · '+first,async()=>{state.stage=Math.max(3,state.stage);await save();go(link(state.id,3));},'accent'));
+    for(const ref of availableRefs)row(handoff,ref.name,'Personaggio di riferimento','Usa questa base',async()=>{
       if((state.notes.length || state.strokes.length || Object.keys(state.edits).length) && !confirm('Sostituire il modello e i suoi ritocchi in questo progetto?'))return;
       const source=await read(ref.id);Object.assign(state,{base:source.base,variant:source.variant,edits:structuredClone(source.edits),strokes:structuredClone(source.strokes??[]),uvScale:source.uvScale,finish:structuredClone(source.finish??{}),sourceRef:ref.id,previous:null,notes:[],revision:1,stage:3});await save();go(link(state.id,3));
     });

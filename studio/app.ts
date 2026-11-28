@@ -123,6 +123,14 @@ const refButton=button('Salva come riferimento',async()=>{
 $('title').after(refButton);
 document.querySelector('aside > p.muted').textContent=state.base==='demo'?'Base · Cartografo':'Base · Manichino';
 if(state.conceptImage){const im=new Image();im.src=state.conceptImage;im.alt='Concept approvato';im.className='conceptPreview';document.querySelector('.views').append(im);}
+if(state.technicalViews){
+  const guides=document.createElement('div');guides.className='imageGrid';
+  for(const [key,label] of [['front','Fronte'],['side','Profilo sinistro'],['back','Retro']]){
+    const src=state.technicalViews[key];if(!src)continue;const figure=document.createElement('figure'),im=new Image(),caption=document.createElement('figcaption');
+    im.src=src;im.alt=label;caption.textContent=label;figure.append(im,caption);guides.append(figure);
+  }
+  document.querySelector('.views').append(guides);
+}
 
 sync();pickingMode(false);
 function loaded(sceneRoot){
