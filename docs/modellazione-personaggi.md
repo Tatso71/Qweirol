@@ -40,7 +40,9 @@ Sono funzionalità documentate dai produttori. Tempi, qualità e costi sul perso
 
 Il punto di ingresso per il modellatore è un **set di reference approvato**. Può arrivare dall’API immagini di OpenAI oppure dall’importazione di tavole preparate con un GPT esistente. La scelta del servizio preciso è aperta. [Guida OpenAI alla generazione e modifica di immagini](https://developers.openai.com/api/docs/guides/image-generation)
 
-**Flusso API proposto.** Dal brief generare un concept principale con `POST /v1/images/generations`. Dopo la scelta artistica, inviare il concept come riferimento a `POST /v1/images/edits` per ciascuna vista. Per soggetti asimmetrici includere entrambi i profili. Aggiungere un tre quarti per leggere i volumi e dettagli ingranditi di volto, mani, costume e materiali secondo necessità. Il servizio che invoca l’API custodisce la chiave fuori dal repository. Il progetto registra modello usato, prompt, vista, versione del concept e immagine risultante.
+**Flusso creativo proposto.** Dal primo prompt generare più concept con `POST /v1/images/generations`. L’utente ne sceglie uno e può approvarlo subito oppure affinarlo con altri prompt. Ogni ritocco usa come riferimento la revisione scelta. Quando l’utente approva il risultato, quella revisione diventa il riferimento comune per tutte le viste.
+
+**Preparazione delle viste.** Inviare il concept approvato a `POST /v1/images/edits` per ogni angolazione richiesta. Per soggetti asimmetrici includere entrambi i profili. Aggiungere un tre quarti per leggere i volumi e viste di dettaglio delle parti che risultano ambigue. Il servizio che invoca l’API custodisce la chiave fuori dal repository. Il progetto registra modello usato, prompt, vista, revisione del concept e immagine risultante.
 
 **Esempio di richiesta per un profilo.** «Usa il concept allegato. Mostra l’intero soggetto dal lato sinistro, nella stessa posa e alla stessa scala della vista frontale. Conserva il numero delle parti, i loro punti di attacco, le asimmetrie e i materiali. Sfondo uniforme, luce diffusa, prospettiva minima.»
 
@@ -50,4 +52,4 @@ Il punto di ingresso per il modellatore è un **set di reference approvato**. Pu
 
 Eseguire lo stesso flusso con due prompt che descrivono strutture diverse. Generare le viste per ciascuno e costruire le masse primarie. Verificare che numero e disposizione delle parti seguano le immagini. Per ogni soggetto confrontare il blockout a primitive con una mesh generata dalle stesse viste. Richiedere poi la modifica di un volume identificabile e misurare fedeltà della silhouette, tempo di correzione e ritocchi sulle parti vicine. I soggetti usati per la prova sono dati di test.
 
-Restano aperte la scelta dell’interfaccia, l’identità del servizio immagini e il momento in cui l’utente vuole rivedere il concept. Piattaforma di gioco, distanza della camera e budget di esportazione si specificano per il singolo asset quando disponibili.
+Restano aperte la scelta dell’interfaccia, l’identità del servizio immagini e il modo in cui l’utente può intervenire sulle primitive 3D. Piattaforma di gioco, distanza della camera e budget di esportazione si specificano per il singolo asset quando disponibili.
