@@ -115,4 +115,12 @@ Il punto di ingresso per il modellatore è un **set di reference approvato**. Pu
 
 Eseguire lo stesso flusso con due prompt che descrivono strutture diverse. Generare le viste per ciascuno e costruire le masse primarie. Verificare che numero e disposizione delle parti seguano le immagini. Per ogni soggetto confrontare il blockout a primitive con una mesh generata dalle stesse viste. Richiedere poi la modifica di un volume identificabile e misurare fedeltà della silhouette, tempo di correzione e ritocchi sulle parti vicine. I soggetti usati per la prova sono dati di test.
 
-Restano aperte la scelta della piattaforma del modellatore e l’identità del servizio immagini. Piattaforma di gioco, distanza della camera e budget di esportazione si specificano per il singolo asset quando disponibili.
+## Linguaggio ed esecuzione della prima versione
+
+Qweirol sarà un’estensione desktop di Blender scritta in Python tramite l’API `bpy`. Sul PC di sviluppo è presente Blender 5.2 per Windows. L’utente aprirà Blender e troverà il pannello Qweirol accanto alla vista 3D. Il pannello raccoglierà prompt, casi d’uso e profilo visivo, mostrerà la galleria e guiderà la revisione delle fasi. Nella vista centrale l’utente potrà ruotare il personaggio e indicare le superfici da correggere.
+
+Blender eseguirà sul PC le operazioni sulle primitive, sulle mesh e sui materiali. Qweirol dovrà tradurre reference e istruzioni in parti e operazioni geometriche controllabili. La qualità di questa traduzione è la prima incognita da provare. Il primo prototipo dovrà arrivare dalle reference a una figura intera a primitive, fermarsi e consentire almeno una correzione locale con confronto prima/dopo.
+
+Le scene e le immagini saranno file locali. SQLite conserverà revisioni, feedback, preferenze e riferimenti ai file. Per la generazione di immagini tramite API, un processo separato gestirà le richieste al servizio OpenAI e restituirà le immagini a Blender. L’integrazione richiederà rete e credenziali API. [API Python di Blender](https://docs.blender.org/api/current/) · [Esecuzione indipendente da Blender](https://docs.blender.org/api/current/info_gotchas_threading.html) · [Generazione immagini OpenAI](https://developers.openai.com/api/docs/guides/image-generation)
+
+Godot è disponibile come destinazione facoltativa per provare l’asset esportato con la camera, le luci e i materiali del gioco. Piattaforma di gioco, distanza della camera e budget si specificano per il singolo asset.
