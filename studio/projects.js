@@ -56,10 +56,10 @@ function workflow(step){
     panel.append(element('h2','Reference e base 3D'),element('p','Il concept resta visibile come guida nello studio. In questa versione scegli la geometria iniziale.','muted'));
     if(state.conceptImage){const im=element('img',null,'conceptPreview');im.src=state.conceptImage;im.alt='Concept approvato';panel.append(im);}
     const first=state.sourceRef?'Personaggio dalla libreria':state.base==='demo'?'Cartografo dimostrativo':'Manichino a primitive';
-    panel.append(action('Apri modello · '+first,async()=>{state.stage=3;await save();go(link(state.id,3));},'accent'));
+    panel.append(action('Apri modello · '+first,async()=>{state.stage=Math.max(3,state.stage);await save();go(link(state.id,3));},'accent'));
     for(const ref of availableRefs)row(panel,ref.name,'Personaggio di riferimento','Usa questa base',async()=>{
       if((state.notes.length || state.strokes.length || Object.keys(state.edits).length) && !confirm('Sostituire il modello e i suoi ritocchi in questo progetto?'))return;
-      const source=await read(ref.id);Object.assign(state,{base:source.base,variant:source.variant,edits:structuredClone(source.edits),strokes:structuredClone(source.strokes??[]),sourceRef:ref.id,previous:null,notes:[],revision:1,stage:3});await save();go(link(state.id,3));
+      const source=await read(ref.id);Object.assign(state,{base:source.base,variant:source.variant,edits:structuredClone(source.edits),strokes:structuredClone(source.strokes??[]),uvScale:source.uvScale,finish:structuredClone(source.finish??{}),sourceRef:ref.id,previous:null,notes:[],revision:1,stage:3});await save();go(link(state.id,3));
     });
   }
 }
@@ -69,7 +69,7 @@ try{
   else if(params.has('project')){
     Object.assign(state,await read(params.get('project')));
     const step=Math.max(0,Math.min(state.stage,params.has('step')?Number(params.get('step'))||0:state.stage));
-    if(step===3){root.hidden=true;main.hidden=false;await import('/app.js');}
+    if(step>=3){root.hidden=true;main.hidden=false;await import('/app.js');}
     else{if(step===2)availableRefs=(await read()).filter(i=>i.kind==='reference');workflow(step);}
   }else await home();
 }catch(e){root.hidden=false;main.hidden=true;heading('STUDIO LOCALE','Impossibile aprire il progetto');root.append(element('p',e.message),action('Torna ai progetti',()=>go('/')));}

@@ -1,4 +1,4 @@
-export const stages=['Brief','Concept','Reference','Modello 3D'];
+export const stages=['Brief','Concept','Reference','Modellazione','Mappatura UV','Texture e shader'];
 export const defaults={name:'',prompt:'',usage:'',profile:'PS2',variant:0,revision:1,edits:{},notes:[],strokes:[],mirror:'off',stage:0,base:'neutral'};
 export const demo={name:'Il Cartografo',prompt:'Un viandante con cappuccio, mantella e custodia per le mappe.',usage:'Esplora a piedi e trasporta mappe nello zaino.',base:'demo',stage:3};
 export const state=structuredClone(defaults);

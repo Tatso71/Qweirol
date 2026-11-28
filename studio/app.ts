@@ -5,18 +5,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const $ = (id:string) => document.getElementById(id);
 import {state,save,fresh,stages,link} from './store.js';
 import {mannequin,replay,applyStroke,mirroredPart} from './sculpt.js';
+import {finishPanel} from './finish.js';
 let timer;
 function toast(msg:string){ $('toast').textContent=msg; clearTimeout(timer); timer=setTimeout(()=>$('toast').textContent='',2800); }
 async function persist(){await save(state);}
 function button(label:string,fn,cls='light'){const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b;}
-const dlg = $('dialog') as HTMLDialogElement;
-const names=['Brief','Concept','Reference','Modello 3D'];
+const queryStep=new URLSearchParams(location.search).get('step');
+const step=Math.min(state.stage,queryStep===null?state.stage:Number(queryStep));
 function active(step:number){ [...$('steps').children].forEach((el,i)=>el.classList.toggle('active',i===step)); }
-function openPanel(index:number,title:string,html:string){
-  active(index);$('dialogbody').innerHTML='<small>STUDIO</small><h2></h2>'+html;
-  $('dialogbody').querySelector('h2').textContent=title;if(!dlg.open)dlg.showModal();
-}
-dlg.onclose=()=>active(3);
 function brief(){location.href=link(state.id,0);}
 const host=$('viewer');
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(33,1,.05,150);
@@ -50,7 +46,7 @@ function refreshViews(){
   $('thumbnails').replaceChildren(...thumbnails.map((s,i)=>card(s,labels[i],()=>view(i),'thumb')));draw();
 }
 
-names.forEach((name,i)=>{const b=button('',()=>{if(i!==3)location.href=link(state.id,i);else view(0);});b.innerHTML='<em>0'+(i+1)+'</em>'+name;$('steps').append(b);});active(3);
+stages.forEach((name,i)=>{const b=button('',()=>{if(i!==step)location.href=link(state.id,i);else view(0);});b.disabled=i>state.stage;b.innerHTML='<em>0'+(i+1)+'</em>'+name;$('steps').append(b);});active(step);
 $('brief').onclick=brief;$('reset').onclick=()=>{view(0);draw();};
 $('wire').onclick=()=>{if(!model)return;wire=!wire;model.traverse(m=>{if(m.isMesh)m.material.wireframe=wire;});$('wire').setAttribute('aria-pressed',String(wire));draw();};
 function pickingMode(value:boolean){picking=value;$('select').classList.toggle('active',value);$('select').setAttribute('aria-pressed',String(value));renderer.domElement.style.cursor=value?'crosshair':'grab';$('hint').textContent=value?'Tocca la superficie da correggere':'Trascina per ruotare · Rotella per zoom';}
@@ -83,7 +79,7 @@ const plane=new THREE.Mesh(new THREE.PlaneGeometry(4.1,4.1),new THREE.MeshBasicM
 const outline=new THREE.LineSegments(new THREE.EdgesGeometry(plane.geometry),new THREE.LineBasicMaterial({color:0x397f85}));
 plane.add(outline);scene.add(plane);plane.visible=false;
 function updatePlane(){
-  plane.visible=!!model && state.mirror!=='off';plane.position.copy(center);plane.rotation.set(0,0,0);
+  plane.visible=step===3 && !!model && state.mirror!=='off';plane.position.copy(center);plane.rotation.set(0,0,0);
   if(state.mirror==='x')plane.rotation.y=Math.PI/2;if(state.mirror==='y')plane.rotation.x=Math.PI/2;
   for(const el of axes.children)el.setAttribute('aria-pressed',String(el.dataset.axis===state.mirror));draw();
 }
@@ -97,6 +93,7 @@ $('revision').after(mirrorBox);
 const editRow=document.createElement('div');editRow.className='actions';mirrorBox.after(editRow);
 let before=false;
 async function sculpt(amount,whole=false){
+  if(step!==3||state.stage!==3)return;
   if(!selected?.normal){pickingMode(true);return toast('Tocca la superficie da scolpire');}
   const mesh=model.getObjectByName(selected.part);
   let stroke;
@@ -132,7 +129,20 @@ function loaded(sceneRoot){
   model=sceneRoot;model.traverse(m=>{if(m.isMesh){m.geometry=m.geometry.clone();m.userData.original=m.geometry.attributes.position.array.slice();m.material=m.material.clone();m.castShadow=true;m.receiveShadow=true;m.material.metalness=.05;m.material.roughness=.88;m.scale.x*=state.edits[m.name]??1;}});
   if(state.base==='demo')model.traverse(m=>{if(m.isMesh && /^(Mantella|Cappuccio)/.test(m.name))m.material.color.setHex([0xbf522e,0x527d73,0x837199][state.variant]);});
   scene.add(model);model.updateMatrixWorld(true);new THREE.Box3().setFromObject(model).getCenter(center);center.x=0;center.z=0;
-  replay(model,state.strokes);refreshViews();view(0);updatePlane();draw();$('status').textContent=state.base==='demo'?'Mesh Blender · GLB':'Bozza a primitive';
+  replay(model,state.strokes);
+  if(step===3){
+    model.traverse(m=>{if(m.isMesh)m.material=new THREE.MeshStandardMaterial({color:0xadafa8,roughness:1,metalness:0});});
+    const locked=state.stage>3;
+    const gate=button(locked?'Riapri modellazione':'Approva modello e passa alle UV',async()=>{
+      if(before)return toast('Torna alla revisione attuale prima di approvarla');
+      if(locked && !confirm('Riaprire la geometria? Le impostazioni restano salvate. Dovrai approvare nuovamente modello e UV.'))return;
+      state.stage=locked?3:4;
+      try{await persist();location.href=link(state.id,state.stage);}catch(e){toast(e.message);}
+    },'accent wide');
+    $('revision').before(gate);
+    if(locked){mirrorBox.hidden=editRow.hidden=true;$('select').disabled=$('saveNote').disabled=true;}
+  }else finishPanel(step,model,refreshViews,refButton);
+  refreshViews();view(0);updatePlane();draw();$('status').textContent=['Geometria neutra','Verifica UV','Materiali PBR'][step-3];
 }
 if(state.base==='neutral')loaded(mannequin());
 else new GLTFLoader().load('/cartografo.glb',gltf=>loaded(gltf.scene),undefined,()=>{

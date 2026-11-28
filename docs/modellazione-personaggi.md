@@ -104,6 +104,8 @@ Una correzione guida subito il personaggio corrente. Se correzioni simili ricorr
 
 ## Dalla scultura alla mesh di gioco
 
+**Ordine delle fasi nello studio.** La modellazione usa una finitura neutra uniforme per tutta la geometria, anche quando il concept o il modello sorgente sono colorati. Si anticipano le esigenze di giunture, deformazione e futuri tagli UV mentre si costruisce la topologia. La mappatura operativa parte dopo l’approvazione esplicita del modello: controllare la scacchiera e il layout delle isole. L’approvazione UV apre texture e shader. Riaprire la geometria richiede di approvare nuovamente modello e UV prima di tornare ai materiali. Le impostazioni già salvate restano disponibili per la verifica.
+
 | Passaggio | Decisione e controllo pratico |
 | --- | --- |
 | Retopologia e polycount | Costruire la mesh da gioco sulla scultura, con anelli di spigoli intorno a bocca, spalle, gomiti e ginocchia se devono deformarsi. Contare i triangoli dell’asset esportato per parte e livello di dettaglio (LOD). Definire il budget in base a piattaforma, distanza della camera e personaggi simultanei. Confrontare i LOD alla loro distanza d’uso. |
