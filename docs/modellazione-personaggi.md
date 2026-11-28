@@ -31,6 +31,19 @@ Dalla bozza approvata, l’utente indica quale area approfondire. Il modeler la 
 4. **Scolpire dal grande al piccolo.** Usare Move a grande raggio per correggere il contorno della mandibola o l’arco dorsale. Costruire zigomi, pettorali e pieghe portanti con Clay e Flatten. Usare Smooth sulle transizioni e maschere per proteggere i bordi. A silhouette approvata, aumentare la risoluzione per palpebre, cuciture e pieghe minute. Registrare una versione prima di ogni ricampionamento che cambia la topologia.
 5. **Gestire una revisione tardiva.** Se il direttore artistico allarga le spalle, duplicare il blockout, cambiare posizione delle articolazioni e raccordare i volumi. Proiettare il dettaglio precedente solo dove le due superfici corrispondono. Segnalare le zone da riprendere e conservare la versione precedente. La prova decisiva è quanta parte di collo, costume e ascelle richiede ritocco.
 
+## Input di progetto · Casi d’uso del personaggio
+
+Accanto al prompt visivo, la scheda del personaggio offre il campo **«Cosa potrà fare nel gioco?»**. L’utente può descrivere più situazioni in linguaggio naturale, per esempio «durante l’esplorazione porta una lanterna alla cintura; al buio la prende in mano; può posarla sul terreno». Può iniziare dal comportamento complessivo e aggiungere indicazioni sui singoli pezzi dopo aver scelto il concept.
+
+Prima di costruire la bozza, il tool mostra per ogni pezzo interessato il caso d’uso, la costruzione proposta e il motivo. Lo stesso pezzo può partecipare a più situazioni. L’utente può correggere l’interpretazione prima di accettarla.
+
+| Specifica inserita | Conseguenza per il modeler |
+| --- | --- |
+| La lanterna passa dalla cintura alla mano e può essere appoggiata. | Costruirla come prop indipendente, predisporre gli attacchi alla cintura e all’impugnatura e modellare anche il lato normalmente nascosto. |
+| La tunica fa parte del corpo base, ma sopra si possono indossare giacche diverse. | Valutare la tunica come superficie integrata. Tenere le giacche intercambiabili separate e conservare la tunica completa dove resta visibile cambiando giacca. |
+
+Se dal concept si vede un oggetto alla cintura ma manca un’informazione decisiva, chiedere, per esempio, «si può prendere in mano?». L’utente può lasciare la scelta aperta. Se in seguito modifica un caso d’uso, riproporre le decisioni interessate alla revisione e conservare la bozza precedente.
+
 ## Vestiti e accessori
 
 Nella prima bozza il personaggio appare già vestito come nel concept. Per ogni capo il modeler propone **integrato nel corpo** oppure **mesh separata**, con una breve motivazione. Valuta quanto il capo si stacca dal corpo, come deve deformarsi e se il gioco permette di toglierlo o sostituirlo. Quest’ultima informazione viene dal prompt o dall’utente. Durante la revisione della figura intera l’utente può selezionare un capo, correggere la proposta e salvare la scelta in quella revisione.
